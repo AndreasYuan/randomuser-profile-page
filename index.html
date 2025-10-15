@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RandomUser — Profile Card</title>
+
+  <!-- Fonts & Icons -->
+  <link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"
+  />
+  <script src="https://unpkg.com/feather-icons/dist/feather.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #f8fafc;
+      --card: #fff;
+      --muted: #6b7280;
+      --text: #0f172a;
+      --accent: #0ea5ff;
+      --shadow: 0 8px 28px rgba(15,23,42,0.08);
+      --radius: 12px;
+      --glass: rgba(15,23,42,0.04);
+      transition: 300ms;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1724;
+      --surface: #0b1220;
+      --card: #111827;
+      --muted: #9ca3af;
+      --text: #e6eef8;
+      --accent: #00d9ff;
+      --shadow: 0 12px 36px rgba(0,0,0,0.6);
+      --glass: rgba(255,255,255,0.03);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--bg), var(--surface));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px;
+      transition: background 300ms ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: min(1100px, 98%);
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Profile card */
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--glass);
+      transition: transform 0.24s ease;
+    }
+    .card:hover { transform: translateY(-6px); }
+
+    .profile-top {
+      height: 120px;
+      background: linear-gradient(135deg, rgba(14,165,255,0.12), rgba(0,217,255,0.08));
+    }
+
+    .avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -80px;
+    }
+
+    .avatar {
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      border: 8px solid var(--card);
+      object-fit: cover;
+      box-shadow: 0 8px 24px rgba(2,6,23,0.25);
+      transition: transform 0.24s ease;
+    }
+    .avatar:hover { transform: scale(1.03); }
+
+    .profile-body {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .name { font-size: 1.25rem; font-weight: 700; margin: 8px 0 4px; }
+    .role { color: var(--muted); font-size: 0.9rem; }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .social {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent-color, #ff3c00);
+      font-size: 22px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .social:hover {
+      transform: scale(1.15);
+      background: var(--accent-color, #ff3c00);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(255, 60, 0, 0.5);
+    }
+
+    
+    .social.youtube:hover {
+      background: #ff0000;
+      box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    }
+
+    .social.instagram:hover {
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      box-shadow: 0 0 10px rgba(220, 39, 67, 0.5);
+    }
+
+    .social.tiktok:hover {
+      background: #010101;
+      color: #00f2ea;
+      box-shadow: 0 0 10px rgba(0, 242, 234, 0.5);
+    }
+
+    /* Detail panel */
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border: 1px solid var(--glass);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title { font-size: 1.125rem; font-weight: 700; }
+    .small { font-size: 0.86rem; color: var(--muted); }
+
+    .controls { display: flex; gap: 8px; }
+
+    .btn {
+      padding: 8px 12px;
+      border: 1px solid var(--glass);
+      background: var(--card);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      transition: transform 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-3px); }
+
+    .theme-toggle {
+      display: flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--glass);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      cursor: pointer;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 20px;
+    }
+
+    .field {
+      border: 1px solid rgba(255,255,255,0.04);
+      padding: 12px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+      transition: transform 0.16s ease;
+    }
+    .field:hover { transform: translateY(-3px); }
+
+    .label { color: var(--muted); font-size: 0.78rem; margin-bottom: 6px; display: block; }
+    .value { font-weight: 600; font-size: 0.95rem; }
+
+    .wide { grid-column: 1 / -1; }
+
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+      .panel { order: 2; }
+    }
+  </style>
+</head>
+
+<body data-theme="dark">
+  <div class="container">
+
+    <!-- Left profile card -->
+    <aside class="card">
+      <div class="profile-top"></div>
+
+      <div class="avatar-wrap">
+        <img id="avatar" class="avatar" src="" alt="User photo">
+      </div>
+
+      <div class="profile-body">
+        <div id="name" class="name">Loading...</div>
+        <div id="subtitle" class="role">Fetching data</div>
+        <div class="socials">
+          <a id="yt-link" class="social youtube" href="https://www.youtube.com/" target="_blank" title="YouTube">
+            <i class="fa-brands fa-youtube"></i>
+          </a>
+          <a id="ig-link" class="social instagram" href="https://www.instagram.com/" target="_blank" title="Instagram">
+            <i class="fa-brands fa-instagram"></i>
+          </a>
+          <a id="tt-link" class="social tiktok" href="https://www.tiktok.com/" target="_blank" title="TikTok">
+            <i class="fa-brands fa-tiktok"></i>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right profile details -->
+    <main class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="title">Profile</div>
+          <div class="small">User data fetched from RandomUser API</div>
+        </div>
+
+        <div class="controls">
+          <div class="theme-toggle" id="themeToggle" title="Switch theme">
+            <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3A7 7 0 0 0 21 12.79Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <button class="btn" id="refreshBtn">Refresh</button>
+          <button class="btn" id="downloadBtn">Download JSON</button>
+        </div>
+      </div>
+
+      <div class="details-grid">
+        <div class="field wide"><span class="label">Full name</span><div id="fullName" class="value">—</div></div>
+        <div class="field"><span class="label">Username</span><div id="username" class="value">—</div></div>
+        <div class="field"><span class="label">Email</span><div id="email" class="value">—</div></div>
+        <div class="field"><span class="label">Phone</span><div id="phone" class="value">—</div></div>
+        <div class="field"><span class="label">Gender</span><div id="gender" class="value">—</div></div>
+        <div class="field"><span class="label">Age</span><div id="age" class="value">—</div></div>
+        <div class="field"><span class="label">Date of birth</span><div id="dob" class="value">—</div></div>
+        <div class="field"><span class="label">Registered</span><div id="registered" class="value">—</div></div>
+        <div class="field wide"><span class="label">Address</span><div id="address" class="value">—</div></div>
+        <div class="field"><span class="label">Country</span><div id="country" class="value">—</div></div>
+        <div class="field"><span class="label">Nationality</span><div id="nat" class="value">—</div></div>
+        <div class="field"><span class="label">Timezone</span><div id="timezone" class="value">—</div></div>
+        <div class="field"><span class="label">Status</span><div id="status" class="value">—</div></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+        <span class="small">Data source: randomuser.me</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Theme setup
+    (() => {
+      const saved = localStorage.getItem('theme') || 'dark';
+      document.body.dataset.theme = saved;
+      updateIcon(saved);
+    })();
+
+    function updateIcon(theme) {
+      const icon = document.getElementById('themeIcon');
+      icon.innerHTML = theme === 'dark'
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3A7 7 0 0 0 21 12.79Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'
+        : '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 7a5 5 0 100 10 5 5 0 000-10z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const current = document.body.dataset.theme;
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.body.dataset.theme = next;
+      localStorage.setItem('theme', next);
+      updateIcon(next);
+    });
+
+    const fields = {
+      fullName: 'fullName', username: 'username', email: 'email', phone: 'phone',
+      gender: 'gender', age: 'age', dob: 'dob', registered: 'registered',
+      address: 'address', country: 'country', nat: 'nat', timezone: 'timezone', status: 'status'
+    };
+
+    let lastUser = null;
+
+    //  Fetch random user 
+    async function loadProfile() {
+      document.getElementById('name').textContent = 'Loading...';
+      document.getElementById('subtitle').textContent = 'Fetching data...';
+
+      try {
+        const res = await fetch('https://randomuser.me/api/?nat=us,gb,ca,au,nl&inc=name,location,email,login,dob,registered,phone,picture,gender,nat,timezone&noinfo');
+        const { results } = await res.json();
+        const user = results[0];
+        lastUser = user;
+        render(user);
+      } catch (err) {
+        document.getElementById('name').textContent = 'Error loading';
+      }
+    }
+
+    //  Render user data 
+    function render(u) {
+      document.getElementById('avatar').src = u.picture.large;
+      document.getElementById('name').textContent = `${u.name.first} ${u.name.last}`;
+      document.getElementById('subtitle').textContent = u.email;
+
+      const full = `${u.name.title} ${u.name.first} ${u.name.last}`;
+      const address = `${u.location.street.number} ${u.location.street.name}, ${u.location.city}, ${u.location.state}, ${u.location.postcode}`;
+
+      const data = {
+        fullName: full,
+        username: u.login.username,
+        email: u.email,
+        phone: u.phone,
+        gender: cap(u.gender),
+        age: `${u.dob.age} years`,
+        dob: fmt(u.dob.date),
+        registered: fmt(u.registered.date),
+        address,
+        country: u.location.country,
+        nat: u.nat,
+        timezone: `${u.location.timezone.description} (${u.location.timezone.offset})`,
+        status: 'Active user'
+      };
+
+      for (let k in data) document.getElementById(k).textContent = data[k];
+
+    
+      const username = u.login.username.toLowerCase();
+      document.getElementById("yt-link").href = `https://youtube.com/@${username}`;
+      document.getElementById("ig-link").href = `https://instagram.com/${username}`;
+      document.getElementById("tt-link").href = `https://tiktok.com/@${username}`;
+    }
+
+    function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+    function fmt(d) { return new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); }
+
+  
+    document.getElementById('refreshBtn').onclick = loadProfile;
+
+    document.getElementById('downloadBtn').onclick = () => {
+      if (!lastUser) return alert('No data yet.');
+      const blob = new Blob([JSON.stringify(lastUser, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'profile.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    loadProfile();
+  </script>
+
+</body>
+</html>
